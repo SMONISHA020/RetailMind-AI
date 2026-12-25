@@ -1,0 +1,63 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}RetailMind AI{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+<div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+        <a class="brand" href="{% url 'dashboard' %}" aria-label="RetailMind AI home">
+            <span class="brand-mark">R</span>
+            <span>RetailMind <b>AI</b></span>
+        </a>
+        <nav class="side-nav" aria-label="Primary navigation">
+            <a class="{% if active_page == 'dashboard' %}active{% endif %}" href="{% url 'dashboard' %}"><span>▦</span>Dashboard</a>
+            <a class="{% if active_page == 'analytics' %}active{% endif %}" href="{% url 'analytics' %}"><span>⌁</span>Data Analytics</a>
+            <a class="{% if active_page == 'predictions' %}active{% endif %}" href="{% url 'predictions' %}"><span>◫</span>ML Predictions</a>
+            <a class="{% if active_page == 'agents' %}active{% endif %}" href="{% url 'agents' %}"><span>✦</span>AI Agent Workspace</a>
+            <a class="{% if active_page == 'collaboration' %}active{% endif %}" href="{% url 'collaboration' %}"><span>◎</span>Agent Collaboration</a>
+            <a class="{% if active_page == 'reports' %}active{% endif %}" href="{% url 'reports' %}"><span>▤</span>Reports</a>
+            <a class="{% if active_page == 'settings' %}active{% endif %}" href="{% url 'settings' %}"><span>⚙</span>Settings</a>
+        </nav>
+        <div class="sidebar-footer">
+            <span class="status-dot"></span>
+            <div><b>System operational</b><small>Demo workspace</small></div>
+        </div>
+    </aside>
+
+    <div class="main-area">
+        <header class="topbar">
+            <button class="icon-button menu-button" id="menuButton" aria-label="Toggle navigation">☰</button>
+            <label class="search">
+                <span>⌕</span>
+                <input type="search" placeholder="Search insights, reports..." aria-label="Search">
+            </label>
+            <div class="top-actions">
+                <button class="icon-button" aria-label="Notifications">♢<span class="notification-dot"></span></button>
+                <div class="profile">
+                    <div class="avatar">AM</div>
+                    <div><b>Alex Morgan</b><small>Retail Manager</small></div>
+                    <span>⌄</span>
+                </div>
+            </div>
+        </header>
+
+        <main class="content">
+            {% if demo_data %}<div class="demo-banner">Demo data — sample values for interface preview</div>{% endif %}
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="{% static 'js/dashboard.js' %}"></script>
+{% block extra_scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+{% block title %}AI Agent Workspace | RetailMind AI{% endblock %}
+{% block content %}
+<div class="page-heading"><div><p class="eyebrow">Agentic AI</p><h1>AI Agent Workspace</h1><p>Coordinate the RetailMind multi-agent workflow.</p></div><button class="primary-button" id="newTask">New conversation</button></div>
+<div id="agentMode" class="demo-banner">Checking agent configuration...</div>
+<section class="agent-grid" id="agentCards">
+    <article class="agent-card"><span class="agent-avatar">BM</span><div><h3>Business Manager</h3><p>Coordinates tasks and reports</p></div><span class="status paid">Ready</span></article>
+    <article class="agent-card"><span class="agent-avatar purple">AN</span><div><h3>Analytics</h3><p>MongoDB business analysis</p></div><span class="status paid">Ready</span></article>
+    <article class="agent-card"><span class="agent-avatar green">PR</span><div><h3>Prediction</h3><p>Phase 4 ML artifacts</p></div><span class="status paid">Ready</span></article>
+    <article class="agent-card"><span class="agent-avatar orange">ST</span><div><h3>Strategy</h3><p>Risks and recommendations</p></div><span class="status paid">Ready</span></article>
+</section>
+<section class="panel assistant">
+    <div class="panel-heading"><div><h3>AI Assistant</h3><p id="workflowStatus">Idle</p></div></div>
+    <div id="chatHistory" aria-live="polite"><div class="chat-bubble assistant-answer">Ask a retail business question. Without an OpenAI key, responses are clearly labelled mock workflow summaries.</div></div>
+    <form id="agentChatForm"><input id="agentMessage" aria-label="Message assistant" placeholder="Ask about sales, customers, forecasts, or market trends..." required><button type="submit" class="primary-button">Send</button></form>
+    <div id="agentError" style="display:none;color:#b91c1c;margin-top:12px"></div>
+</section>
+{% endblock %}
+{% block extra_scripts %}
+<script>
+let conversationId = null;
+const history = document.getElementById('chatHistory');
+function appendBubble(text, assistant=false) {
+    const div=document.createElement('div');
+    div.className='chat-bubble '+(assistant?'assistant-answer':'');
+    div.textContent=text;
+    history.appendChild(div);
+    history.scrollTop=history.scrollHeight;
+}
+async function loadStatus() {
+    const response=await fetch('/api/agents/status/');
+    if(!response.ok) throw new Error('Unable to load agent status');
+    const status=await response.json();
+    document.getElementById('agentMode').textContent=status.openai_configured
+        ? 'OpenAI-ready mode — live output still depends on a valid configured key and model.'
+        : 'Mock mode — no OpenAI API key configured; outputs use controlled local workflow summaries.';
+}
+document.getElementById('newTask').addEventListener('click',()=>{
+    conversationId=null; history.innerHTML='<div class="chat-bubble assistant-answer">New mock workflow conversation started.</div>';
+});
+document.getElementById('agentChatForm').addEventListener('submit',async event=>{
+    event.preventDefault();
+    const input=document.getElementById('agentMessage');
+    const message=input.value.trim();
+    if(!message)return;
+    appendBubble(message,false); input.value='';
+    document.getElementById('workflowStatus').textContent='Running: manager → analytics/prediction → strategy';
+    document.getElementById('agentError').style.display='none';
+    const csrf=(document.cookie.match(/csrftoken=([^;]+)/)||[])[1]||'';
+    try{
+        const response=await fetch('/api/agents/chat/',{
+            method:'POST',headers:{'Content-Type':'application/json','X-CSRFToken':csrf},
+            body:JSON.stringify({message,conversation_id:conversationId})
+        });
+        const data=await response.json();
+        if(!response.ok)throw new Error(data.error||'Agent request failed');
+        conversationId=data.id;
+        appendBubble((data.report&&data.report.summary||'Workflow completed.')+'\n\n'+
+            ((data.report&&data.report.recommended_actions||[]).map(x=>'• '+x).join('\n')),true);
+        document.getElementById('workflowStatus').textContent='Completed · '+(data.mode||'unknown')+' mode';
+    }catch(error){
+        document.getElementById('agentError').textContent=error.message;
+        document.getElementById('agentError').style.display='block';
+        document.getElementById('workflowStatus').textContent='Error';
+    }
+});
+loadStatus().catch(error=>{document.getElementById('agentError').textContent=error.message;document.getElementById('agentError').style.display='block';});
+</script>
+{% endblock %}

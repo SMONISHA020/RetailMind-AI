@@ -1,0 +1,142 @@
+RETAILMIND AI - PROJECT DOCUMENTATION
+
+This consolidated plain-text file includes the project setup and Phase 1/Phase 2 reports.
+Source Markdown README copies are also available as README.txt and backend\README.txt.
+
+=================================================================
+PROJECT README
+=================================================================
+
+RetailMind AI
+
+Industry-level AI-powered retail business intelligence platform. Phase 1 establishes
+the Django/MongoDB foundation; later phases add the frontend, machine learning,
+and agentic AI modules.
+
+Prerequisites:
+- Windows PowerShell
+- Python 3.14
+- Git
+- MongoDB reachable locally or MongoDB Atlas credentials
+
+Create and activate the environment:
+
+py -m venv .venv
+.\\.venv\\Scripts\\Activate.ps1
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
+
+If PowerShell blocks activation:
+
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+.\\.venv\\Scripts\\Activate.ps1
+
+Copy .env.example to .env and set DJANGO_SECRET_KEY, DJANGO_ALLOWED_HOSTS,
+MONGODB_URI, MONGODB_DATABASE, and OPENAI_API_KEY when applicable.
+
+Run:
+
+cd backend
+..\\.venv\\Scripts\\python.exe manage.py check
+..\\.venv\\Scripts\\python.exe manage.py migrate
+..\\.venv\\Scripts\\python.exe manage.py runserver 127.0.0.1:8000
+
+Open http://127.0.0.1:8000/.
+
+=================================================================
+PHASE 1 FOUNDATION REPORT
+=================================================================
+
+RetailMind AI - Phase 1 Foundation Report
+
+Phase 1 foundation is complete for local development.
+
+Successfully completed:
+- Workspace was empty.
+- Verified Python 3.14.11, pip 26.3, and Git 2.56.1.
+- Created the requested modular directory structure.
+- Created .venv.
+- Installed compatible Django 6.0.11 and django-mongodb-backend 6.0.4.
+- Used the official MongoDB Django 6.0 project template.
+- Created dashboard, analytics, predictions, agents, and database Django apps.
+- Added environment-variable loading for secrets and database settings.
+- Added .env, .env.example, .gitignore, requirements.txt, and README.
+- Django system checks passed.
+- MongoDB migrations completed successfully against configured local MongoDB.
+- Dependency compatibility check passed.
+- Development server responded with HTTP 200.
+
+Remaining:
+- Replace the placeholder/local MongoDB URI with MongoDB Atlas configuration.
+- Provide Atlas database user and cluster/network configuration.
+- Replace DJANGO_SECRET_KEY in .env with a stronger private value.
+- Frontend, authentication, APIs, ML, and Agentic AI remain for later phases.
+
+Test:
+
+cd C:\Users\HP\Desktop\RetailMind-AI\backend
+..\.venv\Scripts\python.exe manage.py check
+..\.venv\Scripts\python.exe manage.py migrate
+..\.venv\Scripts\python.exe manage.py runserver 127.0.0.1:8000
+
+Open http://127.0.0.1:8000/.
+
+=================================================================
+PHASE 2 FRONTEND DEVELOPMENT REPORT
+=================================================================
+
+RetailMind AI - Phase 2 Frontend Development Report
+
+Status:
+Phase 2 is complete for local development. Existing Phase 1 Django, virtual
+environment, MongoDB settings, and environment configuration were preserved.
+
+Implementation:
+1. Inspected existing Django and Phase 1 apps.
+2. Added frontend/templates to TEMPLATES["DIRS"].
+3. Added frontend/static to STATICFILES_DIRS.
+4. Added reusable base.html with sidebar, top navigation, search, notifications,
+   profile area, demo banner, Chart.js, and shared static assets.
+5. Added Dashboard, Data Analytics, ML Predictions, AI Agent Workspace,
+   Agent Collaboration, Reports, and Settings navigation.
+6. Dashboard includes revenue, orders, customers, and average-order KPI cards,
+   revenue/sales/category charts, AI insights, transactions, and activity.
+7. Added responsive desktop, tablet, and mobile layouts.
+8. Added clearly labelled demo data.
+9. Added named Django routes and views.
+
+Pages:
+- frontend/templates/dashboard.html
+- frontend/templates/analytics.html
+- frontend/templates/predictions.html
+- frontend/templates/agents.html
+- frontend/templates/collaboration.html
+- frontend/templates/reports.html
+- frontend/templates/settings.html
+
+Shared assets:
+- frontend/static/css/dashboard.css
+- frontend/static/js/dashboard.js
+
+Important decisions:
+- Chart.js and Google Fonts are CDN-loaded; internet access is required unless
+  vendored later.
+- ML, Agentic AI, authentication, live APIs, and database-backed UI records were
+  not implemented in this phase.
+- Phase 1 database and environment settings were not overwritten.
+
+Verification:
+- manage.py check: no issues.
+- Static discovery found frontend/static/css/dashboard.css.
+- /, /analytics/, /predictions/, /agents/, /collaboration/, /reports/, /settings/,
+  and /static/css/dashboard.css returned HTTP 200.
+
+Run:
+
+cd C:\Users\HP\Desktop\RetailMind-AI\backend
+..\.venv\Scripts\python.exe manage.py check
+..\.venv\Scripts\python.exe manage.py runserver 127.0.0.1:8000
+
+Open http://127.0.0.1:8000/.
+
+Stop before Phase 3 - Backend Development until approval.

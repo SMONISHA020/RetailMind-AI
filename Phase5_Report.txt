@@ -1,0 +1,127 @@
+RetailMind AI - Phase 5 Agentic AI Development Report
+
+STATUS
+
+Phase 5 implementation and local verification were completed. Phases 1-4 and existing
+frontend/backend behavior were preserved. No CrewAI dependency was added because
+LangGraph provides the required primary orchestration with fewer moving parts.
+
+AGENT ARCHITECTURE
+
+- Business Manager: plans work, routes the LangGraph workflow, collects results,
+  and creates the final report.
+- Analytics Agent: summarizes available Phase 4/internal artifacts and internal
+  MongoDB/ML context.
+- Prediction Agent: reads saved Phase 4 sales, segmentation, and churn JSON
+  artifacts and identifies demonstration/real sources.
+- Research Agent: reports external research as not configured unless a supported
+  web-search configuration is present.
+- Strategy Agent: creates evidence-labelled risks and recommended actions.
+
+LANGGRAPH WORKFLOW
+
+- StateGraph shared state includes query, plan, agent results, mode, and report.
+- Manager planning node delegates analytics and prediction work.
+- Analytics connects to prediction.
+- Prediction conditionally invokes research for market/trend/research questions;
+  otherwise strategy runs directly.
+- Strategy and final report nodes complete the workflow.
+- Irrelevant agents are skipped; a trend/research query enables research.
+- Missing API key defaults to mock workflow mode.
+- Exceptions are surfaced by Django API handling.
+
+The workflow is implemented in backend/agents/workflow.py.
+
+TOOLS AND MEMORY
+
+- ML artifact retrieval and business metric calculation are controlled tools.
+- MongoDB AgentConversation documents provide persisted user conversation memory.
+- Conversation ownership is checked using the Django user identifier.
+- Sensitive customer fields are not returned in the agent tools.
+- External actions, email sending, and record modification are not implemented;
+  consequential external actions require explicit approval in future phases.
+
+LLM CONFIGURATION
+
+- langchain, langgraph, and langchain-openai were installed.
+- OPENAI_API_KEY remains in .env, currently empty.
+- If absent, all agent workflows run controlled mock summaries.
+- If present, final_report attempts a ChatOpenAI summary and retains a controlled
+  mock fallback if the live request fails.
+- Live OpenAI integration was not claimed or verified without a valid key.
+
+DJANGO INTEGRATION
+
+- APIs are in the agents Django app.
+- Authenticated endpoints:
+  POST /api/agents/chat/
+  GET /api/agents/conversations/
+  GET /api/agents/conversations/{id}/
+  GET /api/agents/status/
+  POST /api/agents/workflow/
+- Conversation chat creates or continues a MongoDB AgentConversation.
+- Workflow execution can optionally store a JSON BusinessReport.
+- API responses include structured workflow, report, and mode fields.
+
+FRONTEND
+
+- frontend/templates/agents.html was updated in place.
+- Added chat input/history, mock/live mode notice, loading/activity text,
+  final recommendations, and error state.
+- Existing agent cards and dashboard styling conventions were retained.
+- No unrelated page redesign was performed.
+
+FILES ADDED OR MODIFIED
+
+- requirements.txt
+- backend/config/urls.py
+- backend/agents/workflow.py
+- backend/agents/tools.py
+- backend/agents/memory.py
+- backend/agents/views.py
+- backend/agents/urls.py
+- backend/agents/tests.py
+- frontend/templates/agents.html
+
+TESTING
+
+- LangGraph workflow API import passed.
+- Mock LangGraph workflow executed successfully.
+- Django system check passed.
+- agents app tests: 4 passed.
+- Authenticated chat API returned 200.
+- Conversation list and detail APIs returned 200.
+- Agent status API returned 200.
+- Conversation ownership denied access to another test user.
+- Missing API key behavior is controlled mock mode.
+- Live OpenAI behavior was not verified because no valid key was supplied.
+
+CONFIGURATION
+
+Set the following in .env:
+
+OPENAI_API_KEY=<your key>
+OPENAI_MODEL=gpt-4o-mini
+
+Optional web research configuration:
+
+TAVILY_API_KEY=<key>
+
+Do not commit real secrets.
+
+REMAINING LIMITATIONS
+
+- Internal analytics is artifact-oriented and should be expanded to live MongoDB
+  aggregation tools in a later phase.
+- Research is a configuration/status placeholder unless a web search integration
+  is implemented.
+- OpenAI live calls are only attempted when a key is present and are not verified
+  without a valid account/key.
+- Reports can be stored, but report listing APIs are not requested in Phase 5.
+- Long-running workflows should use a background task system for production.
+- No deployment, CrewAI, unrestricted database access, or consequential external
+  actions were implemented.
+
+NEXT STEP
+
+Stop after Phase 5 and wait for explicit approval before Phase 6.

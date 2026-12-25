@@ -1,0 +1,128 @@
+{% extends 'base.html' %}
+{% block title %}ML Predictions | RetailMind AI{% endblock %}
+{% block content %}
+<form style="display:none">{% csrf_token %}</form>
+<div class="page-heading">
+    <div><p class="eyebrow">Forecasting</p><h1>ML Predictions</h1><p>API-driven forecasts and customer intelligence.</p></div>
+    <button class="primary-button" id="trainModels">Train demo models</button>
+</div>
+<div id="mlLoading" class="demo-banner">Loading machine learning predictions...</div>
+<div id="mlError" class="demo-banner" style="display:none;color:#b91c1c;background:#fee2e2;border-color:#fecaca"></div>
+<section class="kpi-grid" id="mlSummary">
+    <article class="kpi-card"><p>Data source</p><h2 id="forecastSource">—</h2><small>Forecast source</small></article>
+    <article class="kpi-card"><p>Next-period forecast</p><h2 id="forecastTotal">—</h2><small>From API predictions</small></article>
+    <article class="kpi-card"><p>Customer segments</p><h2 id="segmentCount">—</h2><small>K-Means clusters</small></article>
+    <article class="kpi-card"><p>High-risk customers</p><h2 id="churnHigh">—</h2><small>Churn risk API output</small></article>
+</section>
+<section class="dashboard-grid">
+    <article class="panel revenue-panel">
+        <div class="panel-heading"><div><h3>Sales Forecast</h3><p id="forecastCaption">Loading</p></div></div>
+        <div class="chart-wrap"><canvas id="apiForecastChart"></canvas></div>
+    </article>
+    <article class="panel">
+        <div class="panel-heading"><div><h3>Customer Segments</h3><p>Scaled cluster coordinates</p></div></div>
+        <div class="chart-wrap small"><canvas id="segmentChart"></canvas></div>
+    </article>
+</section>
+<section class="lower-grid" style="grid-template-columns:1fr 1fr">
+    <article class="panel">
+        <div class="panel-heading"><div><h3>Churn Risk Distribution</h3><p id="churnCaption">Loading</p></div></div>
+        <div class="chart-wrap small"><canvas id="churnChart"></canvas></div>
+    </article>
+    <article class="panel">
+        <div class="panel-heading"><div><h3>Model Performance</h3><p>Stored training metrics</p></div></div>
+        <div id="performanceMetrics" class="placeholder-list">Loading...</div>
+    </article>
+</section>
+{% endblock %}
+{% block extra_scripts %}
+<script>
+const mlCharts = {};
+function showMlError(message) {
+    document.getElementById('mlLoading').style.display = 'none';
+    const error = document.getElementById('mlError');
+    error.textContent = message;
+    error.style.display = 'block';
+}
+async function mlGet(url) {
+    const response = await fetch(url);
+    if (!response.ok) throw new Error(`${url} returned ${response.status}`);
+    return response.json();
+}
+function destroyChart(id) {
+    if (mlCharts[id]) mlCharts[id].destroy();
+}
+async function loadMl() {
+    document.getElementById('mlLoading').style.display = 'block';
+    document.getElementById('mlError').style.display = 'none';
+    try {
+        const [sales, segments, churn, performance] = await Promise.all([
+            mlGet('/api/ml/sales-forecast/'),
+            mlGet('/api/ml/customer-segments/'),
+            mlGet('/api/ml/churn-predictions/'),
+            mlGet('/api/ml/model-performance/')
+        ]);
+        document.getElementById('mlLoading').style.display = 'none';
+        const demo = sales.source === 'demonstration';
+        document.getElementById('forecastSource').textContent = demo ? 'Demo' : 'Real';
+        document.getElementById('forecastCaption').textContent = demo
+            ? 'Demonstration data; not real business results'
+            : 'MongoDB-backed sales data';
+        document.getElementById('forecastTotal').textContent =
+            '$' + Math.round(sales.predictions.reduce((sum,p) => sum + p.sales,0)).toLocaleString();
+        document.getElementById('segmentCount').textContent = segments.clusters;
+        const high = (churn.customers || []).filter(c => c.risk === 'High').length;
+        document.getElementById('churnHigh').textContent = high;
+        document.getElementById('churnCaption').textContent = churn.source === 'demonstration'
+            ? 'Demonstration dataset'
+            : 'Available customer data';
+
+        destroyChart('forecast');
+        mlCharts.forecast = new Chart(document.getElementById('apiForecastChart'), {
+            type:'line',
+            data:{labels:sales.predictions.map(p=>p.date),
+                  datasets:[{label:'Forecast',data:sales.predictions.map(p=>p.sales),borderColor:'#4f46e5',backgroundColor:'rgba(79,70,229,.08)',fill:true,tension:.3}]},
+            options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true},x:{ticks:{maxTicksLimit:8}}}}
+        });
+
+        const colors = ['#4f46e5','#8b5cf6','#22c55e','#f59e0b'];
+        destroyChart('segments');
+        mlCharts.segments = new Chart(document.getElementById('segmentChart'), {
+            type:'scatter',
+            data:{datasets:[0,1,2,3].map(cluster => ({label:`Cluster ${cluster}`,data:(segments.points||[]).filter(p=>p.cluster===cluster).map(p=>({x:p.x,y:p.y})),backgroundColor:colors[cluster]})).filter(d=>d.data.length)},
+            options:{responsive:true,maintainAspectRatio:false}
+        });
+
+        const riskCounts = ['Low','Medium','High'].map(level => (churn.customers || []).filter(c=>c.risk===level).length);
+        destroyChart('churn');
+        mlCharts.churn = new Chart(document.getElementById('churnChart'), {
+            type:'doughnut',
+            data:{labels:['Low','Medium','High'],datasets:[{data:riskCounts,backgroundColor:['#22c55e','#f59e0b','#ef4444']}]},
+            options:{responsive:true,maintainAspectRatio:false}
+        });
+        const metricHtml = [];
+        if (performance.sales_forecast) metricHtml.push(`<p><b>Sales model</b><span>${performance.sales_forecast.model}</span></p>`);
+        if (performance.churn) metricHtml.push(`<p><b>Churn model</b><span>${performance.churn.model}</span></p>`);
+        if (performance.churn) Object.entries(performance.churn.metrics[performance.churn.model] || {}).forEach(([k,v]) => metricHtml.push(`<p><b>${k}</b><span>${v === null ? 'N/A' : Number(v).toFixed(3)}</span></p>`));
+        document.getElementById('performanceMetrics').innerHTML = metricHtml.join('') || 'No trained metrics available.';
+    } catch (error) {
+        showMlError(`Unable to load predictions: ${error.message}`);
+    }
+}
+document.getElementById('trainModels').addEventListener('click', async () => {
+    document.getElementById('trainModels').disabled = true;
+    try {
+        const csrf = (document.cookie.match(/csrftoken=([^;]+)/)||[])[1] || '';
+        const postOptions = {method:'POST',headers:{'Content-Type':'application/json','X-CSRFToken':csrf}};
+        await Promise.all([
+            fetch('/api/ml/sales-forecast/',{...postOptions,body:JSON.stringify({horizon:30})}),
+            fetch('/api/ml/customer-segments/',postOptions),
+            fetch('/api/ml/churn-predictions/',postOptions)
+        ]);
+        await loadMl();
+    } catch (error) { showMlError(error.message); }
+    finally { document.getElementById('trainModels').disabled = false; }
+});
+loadMl();
+</script>
+{% endblock %}

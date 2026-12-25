@@ -1,0 +1,32 @@
+Project Name: RetailMind AI
+
+Overview:
+RetailMind AI is a full-stack retail business intelligence platform that combines
+Django, MongoDB, Machine Learning, and agentic AI workflows for sales monitoring,
+customer segmentation, churn risk analysis, forecasting, and business recommendations.
+
+Technologies:
+Python, Django, Django REST Framework, MongoDB, django-mongodb-backend, HTML5,
+CSS3, JavaScript, Chart.js, pandas, NumPy, scikit-learn, XGBoost, joblib,
+LangChain, LangGraph, and langchain-openai.
+
+Machine Learning:
+- Sales forecasting with Linear Regression and Random Forest comparison
+- Customer segmentation with StandardScaler and K-Means
+- Customer churn classification with Logistic Regression and Random Forest
+- Stored model artifacts and evaluation metrics
+
+Agentic AI:
+- Business Manager, Analytics, Prediction, Research, and Strategy agents
+- LangGraph conditional orchestration
+- MongoDB conversation memory and controlled tools
+- Optional OpenAI and Tavily integrations with mock/fallback modes
+
+Technical contributions:
+Designed modular Django applications and MongoDB document structures, implemented
+authenticated REST APIs and session authentication, integrated ML pipelines and
+artifacts, built the responsive frontend, coordinated agent workflows, and prepared
+production/static/deployment configuration.
+
+GitHub repository: [Add repository URL]
+Live demo: [Add deployed application URL]

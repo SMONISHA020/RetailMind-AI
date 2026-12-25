@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block title %}Data Analytics | RetailMind AI{% endblock %}
+{% block content %}
+<div class="page-heading"><div><p class="eyebrow">Business intelligence</p><h1>Data Analytics</h1><p>Explore sales, customer, and product trends.</p></div></div>
+<section class="kpi-grid"><article class="kpi-card"><p>Conversion Rate</p><h2>4.82%</h2><small>+0.6% from last period</small></article><article class="kpi-card"><p>Units Sold</p><h2>18,206</h2><small>+9.1% from last period</small></article><article class="kpi-card"><p>Repeat Purchase</p><h2>31.4%</h2><small>+2.3% from last period</small></article><article class="kpi-card"><p>Gross Margin</p><h2>42.8%</h2><small>+1.1% from last period</small></article></section>
+<section class="dashboard-grid"><article class="panel"><div class="panel-heading"><div><h3>Sales by Channel</h3><p>Demo channel comparison</p></div></div><div class="chart-wrap"><canvas id="analyticsChart"></canvas></div></article><article class="panel"><div class="panel-heading"><div><h3>Analytics Summary</h3></div></div><div class="placeholder-list"><p><b>Top channel</b><span>Online store · 46%</span></p><p><b>Fastest growth</b><span>Marketplace · 16%</span></p><p><b>At-risk segment</b><span>Low-frequency buyers</span></p></div></article></section>
+{% endblock %}
+{% block extra_scripts %}
+<script>
+fetch('/api/dashboard-summary/')
+  .then(response => { if (!response.ok) throw new Error('Analytics request failed'); return response.json(); })
+  .then(data => {
+    const summary = document.querySelector('.placeholder-list');
+    summary.innerHTML =
+      `<p><b>MongoDB source</b><span>${data.source === 'mongodb' ? 'Real records available' : 'No business records yet'}</span></p>` +
+      `<p><b>Total order revenue</b><span>$${Number(data.order_statistics.total_revenue).toLocaleString()}</span></p>` +
+      `<p><b>Average order value</b><span>$${Number(data.order_statistics.average_order_value).toLocaleString()}</span></p>` +
+      `<p><b>Low-stock products</b><span>${data.inventory.low_stock_products}</span></p>`;
+  })
+  .catch(() => {
+    const summary = document.querySelector('.placeholder-list');
+    summary.innerHTML = '<p><b>Analytics unavailable</b><span>Unable to load MongoDB summary.</span></p>';
+  });
+</script>
+{% endblock %}

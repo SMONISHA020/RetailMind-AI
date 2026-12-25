@@ -1,0 +1,16 @@
+Django==6.0.*
+django-mongodb-backend==6.0.*
+djangorestframework==3.18.*
+python-dotenv==1.2.*
+pymongo==4.20.*
+pandas==3.*
+numpy==2.*
+scikit-learn==1.*
+matplotlib==3.*
+joblib==1.*
+xgboost==3.*
+langchain>=1.0
+langgraph>=1.0
+langchain-openai>=1.0
+whitenoise>=6.9
+gunicorn>=23; platform_system != "Windows"

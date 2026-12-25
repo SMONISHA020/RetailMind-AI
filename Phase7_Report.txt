@@ -1,0 +1,148 @@
+RetailMind AI - Phase 7 Final Testing, Deployment, and Finalisation Report
+
+STATUS
+
+Local production preparation and final documentation are complete. No public
+deployment or GitHub publication was performed. Public deployment and repository
+publishing require explicit approval and credentials.
+
+DEPLOYMENT READINESS ASSESSMENT
+
+Local development and test configuration are functioning. Production settings,
+static serving, health checks, and deployment templates were prepared.
+MongoDB Atlas connectivity, live OpenAI, live Tavily, and hosting access still
+require manual credentials/configuration and are not claimed verified.
+
+PRODUCTION CONFIGURATION COMPLETED
+
+- DJANGO_ENV switches DEBUG off in production.
+- Production/development ALLOWED_HOSTS environment handling.
+- Environment-based SECRET_KEY loading.
+- Secure production cookies.
+- Optional HTTPS redirect and HSTS settings.
+- CSRF trusted-origin environment configuration.
+- MongoDB URI/name environment compatibility:
+  MONGODB_URI/MONGODB_URL and MONGODB_NAME/MONGODB_DATABASE.
+- WhiteNoise middleware/static storage.
+- Static root and collectstatic configuration.
+- /health/ JSON health endpoint.
+- Gunicorn and Render configuration.
+- Gunicorn is declared for non-Windows hosts; the Windows local environment
+  should use the Django development server.
+
+STATIC FILES
+
+- collectstatic succeeded: 159 static files copied, 459 post-processed.
+- Login and static CSS routes were verified on a clean local server.
+- Chart.js CDN integration remains dependent on internet/CDN availability.
+
+DEPLOYMENT PLATFORM RECOMMENDATION
+
+Render is the initial recommendation because this repository includes a
+render.yaml, Python build/start configuration, environment variables, static
+support, health checks, and a web process. Railway is also reasonable but would
+require platform-specific confirmation. PythonAnywhere may be less suitable for
+the repository's dynamic/static/Gunicorn and background-process requirements
+without additional configuration. Free-tier availability and limits are not
+guaranteed.
+
+Render's official Django deployment documentation was consulted. It confirms
+Django/WhiteNoise/build/start/health-oriented hosting patterns, but MongoDB
+Atlas backend-specific host setup must still be confirmed on the selected host.
+
+DEPLOYMENT MANUAL STEPS
+
+- Choose and approve the hosting provider.
+- Create an Atlas database user and restrict IP/network access appropriately.
+- Set production environment variables on the host.
+- Set DJANGO_ENV=production.
+- Set DJANGO_ALLOWED_HOSTS to the deployed hostname.
+- Set CSRF_TRUSTED_ORIGINS to HTTPS origins.
+- Set MONGODB_URI and MONGODB_NAME.
+- Configure OPENAI_API_KEY and TAVILY_API_KEY only if approved and desired.
+- Run migrations/build tasks as appropriate for the official MongoDB backend.
+- Verify TLS and static asset delivery.
+- Do not purchase subscriptions or disclose credentials.
+
+TESTING RESULTS
+
+- Baseline complete Django test suite: 10 tests passed.
+- Post-production-settings complete Django test suite: 10 tests passed.
+- Django system check: passed.
+- collectstatic: passed.
+- Clean local health route: HTTP 200.
+- Clean local login route: HTTP 200.
+- Static CSS route: HTTP 200.
+- Live browser visual/manual QA: not performed in a shared browser session.
+- Gunicorn is not installed locally on Windows and is intentionally excluded by
+  the requirements marker for Windows; Render/Linux is the production target.
+- Live MongoDB Atlas: not verified without credentials/network access.
+- Live OpenAI: not verified without valid credentials.
+- Live Tavily: not verified without valid credentials.
+
+SECURITY CHECKS
+
+- .env and .venv are ignored.
+- Real credentials are not in source configuration examples.
+- Django auth passwords are hashed.
+- APIs and dashboards retain session authentication protections.
+- Conversation ownership checks remain.
+- Agent tools are controlled and avoid unrestricted database/external actions.
+- Production cookies and HTTPS settings are environment-configurable.
+- CORS was not enabled because same-origin templates/API usage does not establish
+  a requirement for cross-origin browser access.
+
+GITHUB PREPARATION
+
+- .gitignore excludes .env, .venv, caches, local databases, and collected static
+  output.
+- Saved ML artifacts should be reviewed for repository suitability before commit.
+- No repository was created/pushed/published.
+- Do not publish secrets or force-push.
+
+Suggested commands after explicit repository approval:
+
+cd C:\Users\HP\Desktop\RetailMind-AI
+git init
+git add .
+git status
+git commit -m "Initial RetailMind AI implementation"
+git branch -M main
+git remote add origin <repository-url>
+git push -u origin main
+
+Do not run publish commands until repository URL, account access, and intent are
+confirmed.
+
+FILES CREATED OR MODIFIED
+
+- backend/config/settings.py
+- backend/config/urls.py
+- requirements.txt
+- .env.example
+- .gitignore
+- Procfile
+- runtime.txt
+- render.yaml
+- README.md
+- Portfolio_Project_Description.txt
+- Phase7_Report.txt
+
+KNOWN LIMITATIONS
+
+- Public deployment is not active.
+- Live external and LLM integrations require credentials.
+- MongoDB Atlas and IP/network access require manual setup.
+- Browser responsive and visual QA requires manual/shared-browser testing.
+- Synthetic ML data remains clearly labelled.
+- Production monitoring, backup, CI/CD, secrets rotation, and observability are
+  future work.
+
+FINAL PORTFOLIO PLACEHOLDERS
+
+- GitHub repository: [Add repository URL]
+- Live demo: [Add deployed application URL]
+
+STOP
+
+Stop after Phase 7. No public deployment or GitHub publication was performed.

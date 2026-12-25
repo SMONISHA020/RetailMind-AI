@@ -1,0 +1,118 @@
+RetailMind AI - Phase 4 Machine Learning Development Report
+
+STATUS
+
+Phase 4 implementation and local verification were completed. Existing Phases 1-3
+functionality was preserved. No Agentic AI was implemented.
+
+ALGORITHMS
+
+- Sales forecasting: Linear Regression and Random Forest Regressor comparison;
+  lower MAE selects the stored model.
+- Customer segmentation: StandardScaler plus K-Means (3 clusters where sufficient
+  demonstration data is available).
+- Customer churn: Logistic Regression and Random Forest Classifier comparison;
+  the model with the higher F1 score is stored.
+
+DATA AND LIMITATIONS
+
+- Sales data is read from the MongoDB-backed Sale model where at least 14 valid
+  aggregated daily records are available.
+- Segmentation data is derived from MongoDB-backed Orders grouped by customer.
+- Existing database structures do not provide a reliable real customer churn label.
+- Churn therefore uses clearly disclosed synthetic demonstration labels unless at
+  least 30 suitable real records with both classes can be derived by the backend.
+- The real-data churn helper derives features before a fixed prediction date and
+  uses activity in the subsequent 90-day observation window as the label.
+- Demonstration model outputs are not real business results.
+
+FEATURES
+
+- Sales: day index, day of week, month, one-day lag, seven-day lag.
+- Segmentation: total spend, purchase frequency, average order value, recency.
+- Churn: recency, purchase frequency, total spend.
+
+METRICS
+
+- Sales: MAE, RMSE, R2.
+- Churn: accuracy, precision, recall, F1, ROC-AUC.
+- K-Means clustering is summarized using cluster count and cluster characteristics.
+- This report does not invent values; metrics are stored JSON outputs generated
+  by the training pipeline.
+
+MACHINE LEARNING ARCHITECTURE
+
+- machine_learning/pipeline.py: reusable training and prediction pipeline.
+- machine_learning/saved_models/: joblib model artifacts and JSON outputs.
+- machine_learning/sales_forecasting/: module namespace.
+- machine_learning/customer_segmentation/: module namespace.
+- machine_learning/churn_prediction/: module namespace.
+- machine_learning/datasets/, preprocessing/, evaluation/, utils/: Phase 4
+  architecture directories retained or created.
+
+Django integration
+
+- backend/predictions/views.py gathers MongoDB-backed sales and order data.
+- backend/predictions/urls.py provides the ML routes.
+- Models are trained by controlled POST requests or initial pipeline execution,
+  not every API call.
+- GET requests load saved JSON artifacts or create demonstration artifacts once
+  when absent.
+
+APIs
+
+- GET /api/ml/sales-forecast/
+- GET /api/ml/customer-segments/
+- GET /api/ml/churn-predictions/
+- GET /api/ml/model-performance/
+- POST requests to the three prediction endpoints are the controlled training
+  mechanism.
+- All endpoints require Django session authentication.
+
+FRONTEND
+
+- frontend/templates/predictions.html was replaced with API-driven loading,
+  error states, sales forecast chart, customer segment scatter chart,
+  churn risk doughnut chart, source labels, and stored model metrics.
+- The page uses existing Chart.js and dashboard styling.
+- Demonstration status is disclosed in the interface.
+
+FILES ADDED OR MODIFIED
+
+- requirements.txt
+- machine_learning/pipeline.py
+- machine_learning/__init__.py
+- machine_learning/sales_forecasting/__init__.py
+- machine_learning/customer_segmentation/__init__.py
+- machine_learning/churn_prediction/__init__.py
+- machine_learning/saved_models/*
+- backend/config/urls.py
+- backend/predictions/views.py
+- backend/predictions/urls.py
+- backend/predictions/tests.py
+- frontend/templates/predictions.html
+
+TESTING
+
+- Phase 4 Python ML dependencies installed in the project virtual environment.
+- Django system check passed with no issues.
+- ML pipeline trained demonstration sales, segmentation, and churn artifacts.
+- predictions app tests: 4 tests passed.
+- Authenticated Django test client received HTTP 200 for all four ML API endpoints.
+- Live unauthenticated ML API request returned 403.
+- ML predictions page is login-protected and redirects unauthenticated requests.
+
+REMAINING LIMITATIONS
+
+- Real ML results require sufficient MongoDB records.
+- Existing MongoDB data may be empty or too small, in which case the frontend
+  clearly reports demonstration data.
+- Churn labels are not reliable in the current database schema unless a sufficient
+  behavior history can be derived.
+- External Chart.js availability remains dependent on CDN access.
+- Production model lifecycle, scheduled retraining, monitoring, and persisted
+  MongoDB prediction records remain future work.
+
+NEXT STEP
+
+Stop before Phase 5 (Agentic AI) until explicit approval.
